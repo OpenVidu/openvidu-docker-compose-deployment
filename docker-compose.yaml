@@ -43,7 +43,7 @@ services:
       - logging=true
 
   minio:
-    image: docker.io/openvidu/minio:RELEASE.2026-11-23T00-10-37Z-r2
+    image: docker.io/openvidu/minio:RELEASE.2026-11-23T00-10-37Z-r3
     container_name: minio
     restart: unless-stopped
     extra_hosts:
@@ -256,7 +256,7 @@ services:
       - openvidu-network
 
   grafana:
-    image: grafana/grafana:12.4.16
+    image: grafana/grafana:12.4.17
     container_name: grafana
     restart: on-failure
     extra_hosts:
