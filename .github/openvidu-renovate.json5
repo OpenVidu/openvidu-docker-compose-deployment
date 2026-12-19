@@ -43,6 +43,14 @@
     },
     {
       customType: "regex",
+      description: "The layer 4 module of the openvidu-caddy image",
+      managerFilePatterns: ["/^docker/openvidu-caddy/Dockerfile$/"],
+      matchStrings: ["ARG CADDY_L4=\"(?<currentValue>[^\"]+)\""],
+      depNameTemplate: "github.com/mholt/caddy-l4",
+      datasourceTemplate: "go",
+    },
+    {
+      customType: "regex",
       description: "The YAML configuration module of the openvidu-caddy image",
       managerFilePatterns: ["/^docker/openvidu-caddy/Dockerfile$/"],
       matchStrings: ["ARG CADDY_YAML=\"(?<currentValue>[^\"]+)\""],
@@ -60,7 +68,7 @@
       dependencyDashboardCategory: "1 production",
     },
     {
-      description: "The openvidu-caddy image: its Go and Alpine, Caddy, xcaddy and the YAML module",
+      description: "The openvidu-caddy image: its Go and Alpine, Caddy, xcaddy and the layer 4 and YAML modules",
       matchFileNames: ["docker/openvidu-caddy/Dockerfile"],
       dependencyDashboardCategory: "1 production",
     },
@@ -98,8 +106,4 @@
       enabled: false,
     },
   ],
-
-  // Moved by hand:
-  // - caddy-l4 (CADDY_L4 in docker/openvidu-caddy/Dockerfile), built from the pseudo-version of
-  //   a commit of the OpenVidu/caddy-l4 fork, which has no releases.
 }
