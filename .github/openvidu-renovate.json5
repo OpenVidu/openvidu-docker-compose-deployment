@@ -1,0 +1,109 @@
+// Dependencies of the development branch of OpenVidu/openvidu-docker-compose-deployment: which
+// ones are updated, and how.
+//
+// The central dependency automation of OpenVidu runs Renovate with this file. The Renovate and
+// Dependabot apps of GitHub do not read it. Every dependency has one of these types, in
+// `dependencyDashboardCategory`:
+//
+//   1 production    ends inside an artifact that OpenVidu ships: here, the deployment itself,
+//                   which users run as it is, and the openvidu-caddy image, built from
+//                   docker/openvidu-caddy. New versions are merged on their own when the tests
+//                   pass
+//   2 manual        new versions are only reported: a person starts the update. None here
+//   3 development   everything else. None here
+//
+// Major versions are only reported, whatever the type. A dependency that matches no rule has
+// no type, and the automation reports it.
+//
+// Not updated here: the images of OpenVidu itself (`main`), in the compose files and in
+// agent-speech-processing.yaml, which the release sets. Go, Alpine, Caddy, xcaddy, Redis,
+// MongoDB, MinIO, Prometheus, Loki, Promtail and Grafana are shared with other repositories, so
+// they are only reported until the automation moves them in every repository at once.
+//
+// The last rule that matches a dependency wins.
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+
+  customManagers: [
+    {
+      customType: "regex",
+      description: "Caddy, built from source in the openvidu-caddy image",
+      managerFilePatterns: ["/^docker/openvidu-caddy/Dockerfile$/"],
+      matchStrings: ["ARG CADDY_VERSION=\"(?<currentValue>[^\"]+)\""],
+      depNameTemplate: "github.com/caddyserver/caddy/v2",
+      datasourceTemplate: "go",
+    },
+    {
+      customType: "regex",
+      description: "xcaddy, which builds Caddy in the openvidu-caddy image",
+      managerFilePatterns: ["/^docker/openvidu-caddy/Dockerfile$/"],
+      matchStrings: ["ARG XCADDY_VERSION=\"(?<currentValue>[^\"]+)\""],
+      depNameTemplate: "github.com/caddyserver/xcaddy",
+      datasourceTemplate: "go",
+    },
+    {
+      customType: "regex",
+      description: "The layer 4 module of the openvidu-caddy image",
+      managerFilePatterns: ["/^docker/openvidu-caddy/Dockerfile$/"],
+      matchStrings: ["ARG CADDY_L4=\"(?<currentValue>[^\"]+)\""],
+      depNameTemplate: "github.com/mholt/caddy-l4",
+      datasourceTemplate: "go",
+    },
+    {
+      customType: "regex",
+      description: "The YAML configuration module of the openvidu-caddy image",
+      managerFilePatterns: ["/^docker/openvidu-caddy/Dockerfile$/"],
+      matchStrings: ["ARG CADDY_YAML=\"(?<currentValue>[^\"]+)\""],
+      depNameTemplate: "github.com/abiosoft/caddy-yaml",
+      datasourceTemplate: "go",
+    },
+  ],
+
+  packageRules: [
+    // --- Type 1 ---------------------------------------------------------------------------
+    {
+      description: "The images of the deployment",
+      matchManagers: ["docker-compose"],
+      matchFileNames: ["docker-compose.yaml", "docker-compose.agents.yaml"],
+      dependencyDashboardCategory: "1 production",
+    },
+    {
+      description: "The openvidu-caddy image: its Go and Alpine, Caddy, xcaddy and the layer 4 and YAML modules",
+      matchFileNames: ["docker/openvidu-caddy/Dockerfile"],
+      dependencyDashboardCategory: "1 production",
+    },
+
+    // --- Versions -------------------------------------------------------------------------
+    {
+      // OpenVidu rebuilds the same MongoDB and Loki as -r1, -r2...
+      description: "Tags of openvidu/mongodb and openvidu/grafana-loki: 8.0.38-r3, 3.7.11-r0",
+      matchDepNames: ["docker.io/openvidu/mongodb", "openvidu/grafana-loki"],
+      versioning: "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(-r(?<build>\\d+))?$",
+    },
+    {
+      description: "MongoDB stays on 8.0, the series of the OpenVidu deployments, until they change it",
+      matchDepNames: ["docker.io/openvidu/mongodb"],
+      allowedVersions: "/^8\\.0\\./",
+    },
+    {
+      // The date of the MinIO release, and the rebuild of OpenVidu. The year is read as the
+      // minor, so that a new year is not a major version.
+      description: "Tags of openvidu/minio: RELEASE.2026-12-07T00-10-36Z-r0",
+      matchDepNames: ["docker.io/openvidu/minio"],
+      versioning: "regex:^RELEASE\\.(?<minor>\\d{4})-(?<patch>\\d{2})-(?<build>\\d{2})T\\d{2}-\\d{2}-\\d{2}Z(-r(?<revision>\\d+))?$",
+    },
+
+    // --- Not updated here -----------------------------------------------------------------
+    {
+      description: "Images of OpenVidu itself: the release sets their tags",
+      matchDepNames: [
+        "openvidu/openvidu-caddy",
+        "docker.io/openvidu/openvidu-*",
+        "docker.io/openvidu/egress",
+        "docker.io/openvidu/ingress",
+        "docker.io/openvidu/agent-*",
+      ],
+      enabled: false,
+    },
+  ],
+}
