@@ -35,7 +35,7 @@ RUN GOOS=$TARGETOS GOARCH=$TARGETARCH xcaddy build \
     --with github.com/abiosoft/caddy-yaml@"$CADDY_YAML" \
     --with github.com/mholt/caddy-l4@"$CADDY_L4"
 
-FROM alpine:3.25.0
+FROM alpine:3.25.1
 
 # Apply the Alpine security fixes released after the base image was published.
 RUN apk upgrade --no-cache
